@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+.venv/
+venv/
+backend/.venv/
+backend/venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+*.pem
+*.key
+secrets/
+
+# Build outputs
+dist/
+frontend/dist/
+build/
+
+# Database dumps & generated scan/report artifacts
+*.dump
+*.archive
+*.bson
+*.sql
+dump/
+generated_reports/
+backend/generated_reports/
+*.pdf
+tmp/
+temp_scans/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

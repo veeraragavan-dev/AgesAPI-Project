@@ -1,10 +1,12 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pymongo.errors import PyMongoError
 
 from app.config import get_settings
-from app.database import close_mongo_connection, connect_to_mongo
+from app.database import close_mongo_connection, connect_to_mongo, get_mongo_health
 from app.routers import (
     ai,
     apis,
@@ -45,6 +47,15 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
 
+    @app.exception_handler(PyMongoError)
+    async def pymongo_exception_handler(request: Request, exc: PyMongoError):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "detail": "Database temporarily unavailable. Verify MONGODB_URI and MongoDB Atlas Network Access."
+            },
+        )
+
     @app.api_route("/", methods=["GET", "HEAD"], tags=["Health"])
     async def root():
         return {
@@ -56,8 +67,15 @@ def create_app() -> FastAPI:
         }
 
     @app.api_route("/api/health", methods=["GET", "HEAD"], tags=["Health"])
-    async def health():
-        return {"status": "ok", "service": cfg.app_name, "version": "1.0.0"}
+    async def health(check_db: bool = False):
+        db_health = await get_mongo_health(force=check_db)
+        overall = "ok" if db_health["database"] == "connected" else "degraded"
+        return {
+            "status": overall,
+            "service": cfg.app_name,
+            "version": "1.0.0",
+            **db_health,
+        }
 
     prefix = "/api"
     app.include_router(auth.router, prefix=prefix)

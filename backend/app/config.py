@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     app_name: str = "AegisAPI"
     environment: str = "development"
+    frontend_origin: str = ""
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Database
@@ -52,7 +53,13 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> List[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        origins: List[str] = []
+        raw_values = [*self.cors_origins.split(","), self.frontend_origin]
+        for raw in raw_values:
+            cleaned = raw.strip().rstrip("/")
+            if cleaned and cleaned not in origins:
+                origins.append(cleaned)
+        return origins
 
     @property
     def effective_jwt_secret(self) -> str:

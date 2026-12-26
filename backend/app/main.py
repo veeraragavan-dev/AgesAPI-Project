@@ -45,7 +45,17 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
 
-    @app.get("/api/health", tags=["Health"])
+    @app.api_route("/", methods=["GET", "HEAD"], tags=["Health"])
+    async def root():
+        return {
+            "status": "ok",
+            "service": cfg.app_name,
+            "version": "1.0.0",
+            "health": "/api/health",
+            "docs": "/docs",
+        }
+
+    @app.api_route("/api/health", methods=["GET", "HEAD"], tags=["Health"])
     async def health():
         return {"status": "ok", "service": cfg.app_name, "version": "1.0.0"}
 

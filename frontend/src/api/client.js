@@ -1,6 +1,22 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/api';
+function normalizeApiBaseUrl(rawUrl) {
+  const value = (rawUrl || '').trim().replace(/\/+$/, '');
+  if (!value) return '/api';
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      if (parsed.pathname === '' || parsed.pathname === '/') {
+        return `${value}/api`;
+      }
+    } catch {
+      return value;
+    }
+  }
+  return value;
+}
+
+const baseURL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 const apiClient = axios.create({
   baseURL,
